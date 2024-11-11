@@ -118,7 +118,7 @@ export async function importCertificate(
       '/usr/bin/codesign',
       '-x'
     ])
-    .then(() => {
+    .then(async () => {
       // Give signing tools access to the signing key
       core.debug('Setting key-partition-list')
       return exec.exec('security', [
