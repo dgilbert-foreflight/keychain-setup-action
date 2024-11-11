@@ -10,72 +10,63 @@ export async function createKeychain(
   keychainPassword: string,
   keychainTimeout: number
 ): Promise<void> {
-  return new Promise(async (resolve, reject) => {
+  return new Promise((resolve, reject) => {
     core.setSecret(keychainPassword)
 
     // Delete the keychain (if it already exists)
-    try {
-      await deleteKeychain(keychainName)
-    } catch {
-      core.debug(`Keychain ${keychainName} does not exist`)
-    }
+    deleteKeychain(keychainName)
+      .catch(() => {
+        core.debug(`Keychain ${keychainName} does not exist`)
+      })
+      .then(async () => {
+        // Create the keychain
+        core.debug(`Creating keychain ${keychainName}`)
+        await exec.exec('security', [
+          'create-keychain',
+          '-p',
+          keychainPassword,
+          keychainName
+        ])
 
-    try {
-      // Create the keychain
-      core.debug(`Creating keychain ${keychainName}`)
-      await exec.exec('security', [
-        'create-keychain',
-        '-p',
-        keychainPassword,
-        keychainName
-      ])
-      core.info(`Keychain ${keychainName} created`)
+        core.info(`Keychain ${keychainName} created`)
 
-      // Set the default keychain - TODO: This might not be needed / smart.
-      // core.debug(`Setting default keychain to ${keychainName}`)
-      // await exec.exec('security', [
-      //   'default-keychain',
-      //   '-s', 'login.keychain', keychainName
-      // ])
-      // core.info(`Default keychain set to ${keychainName}`)
+        // Unlock the keychain
+        core.debug(`Unlocking keychain ${keychainName}`)
+        await exec.exec('security', [
+          'unlock-keychain',
+          '-p',
+          keychainPassword,
+          keychainName
+        ])
 
-      // Unlock the keychain
-      core.debug(`Unlocking keychain ${keychainName}`)
-      await exec.exec('security', [
-        'unlock-keychain',
-        '-p',
-        keychainPassword,
-        keychainName
-      ])
+        // Set the keychain timeout
+        core.debug(`Setting keychain timeout to ${keychainTimeout} seconds`)
+        await exec.exec('security', [
+          'set-keychain-settings',
+          '-t',
+          keychainTimeout.toString(),
+          '-u',
+          keychainName
+        ])
 
-      // Set the keychain timeout
-      core.debug(`Setting keychain timeout to ${keychainTimeout} seconds`)
-      await exec.exec('security', [
-        'set-keychain-settings',
-        '-t',
-        keychainTimeout.toString(),
-        '-u',
-        keychainName
-      ])
+        // Reveal the keychain to the user
+        core.debug(`Revealing keychain ${keychainName} to the user`)
+        await exec.exec('security', [
+          'list-keychains',
+          '-d',
+          'user',
+          '-s',
+          'login.keychain',
+          keychainName
+        ])
 
-      // Reveal the keychain to the user
-      core.debug(`Revealing keychain ${keychainName} to the user`)
-      await exec.exec('security', [
-        'list-keychains',
-        '-d',
-        'user',
-        '-s',
-        'login.keychain',
-        keychainName
-      ])
-    } catch (error) {
-      reject(error instanceof Error ? error : new Error(String(error)))
-    }
-
-    // Set outputs for other workflow steps to use
-    core.setOutput('keychain-name', keychainName)
-
-    resolve()
+        // Set outputs for other workflow steps to use
+        core.setOutput('keychain-name', keychainName)
+        resolve()
+      })
+      .catch((error) => {
+        reject(error instanceof Error ? error : new Error(String(error)))
+      })
   })
 }
 
