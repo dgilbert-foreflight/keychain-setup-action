@@ -1,7 +1,6 @@
 import * as core from '@actions/core'
 import {
   createKeychain,
-  deleteKeychain,
   importCertificate,
   listCertificates
 } from './keychain'

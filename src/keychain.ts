@@ -16,7 +16,7 @@ export async function createKeychain(
     // Delete the keychain (if it already exists)
     try {
       await deleteKeychain(keychainName)
-    } catch (error) {
+    } catch {
       core.debug(`Keychain ${keychainName} does not exist`)
     }
 
@@ -69,7 +69,7 @@ export async function createKeychain(
         keychainName
       ])
     } catch (error) {
-      reject(error)
+      reject(error instanceof Error ? error : new Error(String(error)))
     }
 
     // Set outputs for other workflow steps to use
@@ -90,7 +90,7 @@ export async function deleteKeychain(keychainName: string): Promise<void> {
       await exec.exec('security', ['delete-keychain', keychainName])
       core.info(`Keychain ${keychainName} deleted`)
     } catch (error) {
-      reject(error)
+      reject(error instanceof Error ? error : new Error(String(error)))
     }
 
     resolve()
@@ -141,7 +141,7 @@ export async function importCertificate(
         keychainName
       ])
     } catch (error) {
-      reject(error)
+      reject(error instanceof Error ? error : new Error(String(error)))
     }
 
     resolve()
@@ -175,7 +175,7 @@ export async function listCertificates(
 
       resolve(certificateLabels)
     } catch (error) {
-      reject(error)
+      reject(error instanceof Error ? error : new Error(String(error)))
     }
   })
 }
