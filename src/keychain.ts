@@ -147,27 +147,24 @@ export async function importCertificate(
 export async function listCertificates(
   keychainName: string
 ): Promise<string[]> {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const { stdout } = await exec.getExecOutput('security', [
-        'find-certificate',
-        '-a',
-        keychainName
-      ])
+  return exec.getExecOutput('security', [
+    'find-certificate',
+    '-a',
+    keychainName
+  ])
+  .then(({ stdout }) => {
+    // Look for certificates with labels like "Apple Development" or "Apple Distribution"
+    const lablRegex =
+      /"labl"<blob>="([^"]*(?:Development|Distribution|Mac|iPhone)[^"]*)"/g
+    let match: RegExpExecArray | null
+    const certificateLabels = []
 
-      // Look for certificates with labels like "Apple Development" or "Apple Distribution"
-      const lablRegex =
-        /"labl"<blob>="([^"]*(?:Development|Distribution|Mac|iPhone)[^"]*)"/g
-      let match: RegExpExecArray | null
-      const certificateLabels = []
-
-      while ((match = lablRegex.exec(stdout)) !== null) {
-        certificateLabels.push(match[1])
-      }
-
-      resolve(certificateLabels)
-    } catch (error) {
-      reject(error instanceof Error ? error : new Error(String(error)))
+    while ((match = lablRegex.exec(stdout)) !== null) {
+      certificateLabels.push(match[1])
     }
+    return certificateLabels
+  })
+  .catch((error) => {
+    throw error instanceof Error ? error : new Error(String(error))
   })
 }
