@@ -19,7 +19,7 @@ describe('Keychain Functions', () => {
 
   describe('createKeychain', () => {
     it('should create a keychain and set the timeout', async () => {
-      ;(exec.exec as jest.Mock).mockResolvedValueOnce(0)
+      (exec.exec as jest.Mock).mockResolvedValueOnce(0)
 
       await createKeychain('test.keychain', 'password', 300)
 
@@ -50,7 +50,7 @@ describe('Keychain Functions', () => {
     })
 
     it('should handle errors when creating a keychain', async () => {
-      ;(exec.exec as jest.Mock).mockRejectedValueOnce(
+      (exec.exec as jest.Mock).mockRejectedValueOnce(
         new Error('Failed to create keychain')
       )
 
@@ -64,7 +64,7 @@ describe('Keychain Functions', () => {
 
   describe('deleteKeychain', () => {
     it('should delete a keychain', async () => {
-      ;(exec.exec as jest.Mock).mockResolvedValueOnce(0)
+      (exec.exec as jest.Mock).mockResolvedValueOnce(0)
 
       await deleteKeychain('test.keychain')
 
@@ -75,7 +75,7 @@ describe('Keychain Functions', () => {
     })
 
     it('should handle errors when deleting a keychain', async () => {
-      ;(exec.exec as jest.Mock).mockRejectedValueOnce(
+      (exec.exec as jest.Mock).mockRejectedValueOnce(
         new Error('Failed to delete keychain')
       )
 
@@ -87,7 +87,7 @@ describe('Keychain Functions', () => {
 
   describe('importCertificate', () => {
     it('should import a certificate', async () => {
-      ;(exec.exec as jest.Mock)
+      (exec.exec as jest.Mock)
         .mockResolvedValueOnce(0)
         .mockResolvedValueOnce(0)
 
@@ -125,7 +125,7 @@ describe('Keychain Functions', () => {
     })
 
     it('should handle errors when importing a certificate', async () => {
-      ;(exec.exec as jest.Mock).mockRejectedValueOnce(
+      (exec.exec as jest.Mock).mockRejectedValueOnce(
         new Error('Failed to import certificate')
       )
 
