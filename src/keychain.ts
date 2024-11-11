@@ -98,31 +98,30 @@ export async function importCertificate(
   keychainName: string,
   keychainPassword: string
 ): Promise<void> {
-  return new Promise(async (resolve, reject) => {
+  return new Promise((resolve, reject) => {
     core.setSecret(certificatePassphrase)
     core.setSecret(keychainPassword)
 
-    try {
-      core.debug(`Importing ${certificatePath} into keychain ${keychainName}`)
-      await exec.exec('security', [
-        'import',
-        certificatePath,
-        '-P',
-        certificatePassphrase,
-        '-k',
-        keychainName,
-        '-t',
-        'cert',
-        '-f',
-        'pkcs12',
-        '-T',
-        '/usr/bin/codesign',
-        '-x'
-      ])
-
+    core.debug(`Importing ${certificatePath} into keychain ${keychainName}`)
+    exec.exec('security', [
+      'import',
+      certificatePath,
+      '-P',
+      certificatePassphrase,
+      '-k',
+      keychainName,
+      '-t',
+      'cert',
+      '-f',
+      'pkcs12',
+      '-T',
+      '/usr/bin/codesign',
+      '-x'
+    ])
+    .then(() => {
       // Give signing tools access to the signing key
       core.debug('Setting key-partition-list')
-      await exec.exec('security', [
+      return exec.exec('security', [
         'set-key-partition-list',
         '-S',
         'apple-tool:,apple:,codesign:',
@@ -131,11 +130,13 @@ export async function importCertificate(
         keychainPassword,
         keychainName
       ])
-    } catch (error) {
+    })
+    .then(() => {
+      resolve()
+    })
+    .catch((error) => {
       reject(error instanceof Error ? error : new Error(String(error)))
-    }
-
-    resolve()
+    })
   })
 }
 
