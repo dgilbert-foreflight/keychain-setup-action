@@ -1,7 +1,7 @@
 {
   "name": "keychain-setup-action",
   "description": "Setup a keychain for signing Apple apps",
-  "version": "0.0.1",
+  "version": "v1.0.0",
   "author": "Danny Gilbert",
   "private": true,
   "homepage": "https://github.com/dgilbert-foreflight/keychain-setup-action",
