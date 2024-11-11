@@ -21,7 +21,5 @@
     "../coverage",
     "../eslint.config.mjs"
   ],
-  "include": [
-    "src/**/*.ts"
-  ]
+  "include": ["src/**/*.ts"]
 }

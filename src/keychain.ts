@@ -64,7 +64,7 @@ export async function createKeychain(
         core.setOutput('keychain-name', keychainName)
         resolve()
       })
-      .catch((error) => {
+      .catch(error => {
         reject(error instanceof Error ? error : new Error(String(error)))
       })
   })
@@ -77,12 +77,13 @@ export async function createKeychain(
 export async function deleteKeychain(keychainName: string): Promise<void> {
   return new Promise((resolve, reject) => {
     core.debug(`Deleting keychain ${keychainName}`)
-    exec.exec('security', ['delete-keychain', keychainName])
+    exec
+      .exec('security', ['delete-keychain', keychainName])
       .then(() => {
         core.info(`Keychain ${keychainName} deleted`)
         resolve()
       })
-      .catch((error) => {
+      .catch(error => {
         reject(error instanceof Error ? error : new Error(String(error)))
       })
   })
@@ -103,40 +104,41 @@ export async function importCertificate(
     core.setSecret(keychainPassword)
 
     core.debug(`Importing ${certificatePath} into keychain ${keychainName}`)
-    exec.exec('security', [
-      'import',
-      certificatePath,
-      '-P',
-      certificatePassphrase,
-      '-k',
-      keychainName,
-      '-t',
-      'cert',
-      '-f',
-      'pkcs12',
-      '-T',
-      '/usr/bin/codesign',
-      '-x'
-    ])
-    .then(async () => {
-      // Give signing tools access to the signing key
-      core.debug('Setting key-partition-list')
-      return exec.exec('security', [
-        'set-key-partition-list',
-        '-S',
-        'apple-tool:,apple:,codesign:',
-        '-s',
+    exec
+      .exec('security', [
+        'import',
+        certificatePath,
+        '-P',
+        certificatePassphrase,
         '-k',
-        keychainPassword,
-        keychainName
+        keychainName,
+        '-t',
+        'cert',
+        '-f',
+        'pkcs12',
+        '-T',
+        '/usr/bin/codesign',
+        '-x'
       ])
-    })
-    .then(() => {
-      resolve()
-    })
-    .catch((error) => {
-      reject(error instanceof Error ? error : new Error(String(error)))
-    })
+      .then(async () => {
+        // Give signing tools access to the signing key
+        core.debug('Setting key-partition-list')
+        return exec.exec('security', [
+          'set-key-partition-list',
+          '-S',
+          'apple-tool:,apple:,codesign:',
+          '-s',
+          '-k',
+          keychainPassword,
+          keychainName
+        ])
+      })
+      .then(() => {
+        resolve()
+      })
+      .catch(error => {
+        reject(error instanceof Error ? error : new Error(String(error)))
+      })
   })
 }
 
@@ -147,24 +149,21 @@ export async function importCertificate(
 export async function listCertificates(
   keychainName: string
 ): Promise<string[]> {
-  return exec.getExecOutput('security', [
-    'find-certificate',
-    '-a',
-    keychainName
-  ])
-  .then(({ stdout }) => {
-    // Look for certificates with labels like "Apple Development" or "Apple Distribution"
-    const lablRegex =
-      /"labl"<blob>="([^"]*(?:Development|Distribution|Mac|iPhone)[^"]*)"/g
-    let match: RegExpExecArray | null
-    const certificateLabels = []
+  return exec
+    .getExecOutput('security', ['find-certificate', '-a', keychainName])
+    .then(({ stdout }) => {
+      // Look for certificates with labels like "Apple Development" or "Apple Distribution"
+      const lablRegex =
+        /"labl"<blob>="([^"]*(?:Development|Distribution|Mac|iPhone)[^"]*)"/g
+      let match: RegExpExecArray | null
+      const certificateLabels = []
 
-    while ((match = lablRegex.exec(stdout)) !== null) {
-      certificateLabels.push(match[1])
-    }
-    return certificateLabels
-  })
-  .catch((error) => {
-    throw error instanceof Error ? error : new Error(String(error))
-  })
+      while ((match = lablRegex.exec(stdout)) !== null) {
+        certificateLabels.push(match[1])
+      }
+      return certificateLabels
+    })
+    .catch(error => {
+      throw error instanceof Error ? error : new Error(String(error))
+    })
 }

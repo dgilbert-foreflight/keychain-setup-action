@@ -25666,16 +25666,14 @@ const exec = __importStar(__nccwpck_require__(5236));
  * @returns {Promise<void>} Resolves when the keychain is created
  */
 async function createKeychain(keychainName, keychainPassword, keychainTimeout) {
-    return new Promise(async (resolve, reject) => {
+    return new Promise((resolve, reject) => {
         core.setSecret(keychainPassword);
         // Delete the keychain (if it already exists)
-        try {
-            await deleteKeychain(keychainName);
-        }
-        catch (error) {
+        deleteKeychain(keychainName)
+            .catch(() => {
             core.debug(`Keychain ${keychainName} does not exist`);
-        }
-        try {
+        })
+            .then(async () => {
             // Create the keychain
             core.debug(`Creating keychain ${keychainName}`);
             await exec.exec('security', [
@@ -25685,13 +25683,6 @@ async function createKeychain(keychainName, keychainPassword, keychainTimeout) {
                 keychainName
             ]);
             core.info(`Keychain ${keychainName} created`);
-            // Set the default keychain - TODO: This might not be needed / smart.
-            // core.debug(`Setting default keychain to ${keychainName}`)
-            // await exec.exec('security', [
-            //   'default-keychain',
-            //   '-s', 'login.keychain', keychainName
-            // ])
-            // core.info(`Default keychain set to ${keychainName}`)
             // Unlock the keychain
             core.debug(`Unlocking keychain ${keychainName}`);
             await exec.exec('security', [
@@ -25719,13 +25710,13 @@ async function createKeychain(keychainName, keychainPassword, keychainTimeout) {
                 'login.keychain',
                 keychainName
             ]);
-        }
-        catch (error) {
-            reject(error);
-        }
-        // Set outputs for other workflow steps to use
-        core.setOutput('keychain-name', keychainName);
-        resolve();
+            // Set outputs for other workflow steps to use
+            core.setOutput('keychain-name', keychainName);
+            resolve();
+        })
+            .catch(error => {
+            reject(error instanceof Error ? error : new Error(String(error)));
+        });
     });
 }
 /**
@@ -25733,16 +25724,17 @@ async function createKeychain(keychainName, keychainPassword, keychainTimeout) {
  * @returns {Promise<void>} Resolves when the keychain is deleted
  */
 async function deleteKeychain(keychainName) {
-    return new Promise(async (resolve, reject) => {
-        try {
-            core.debug(`Deleting keychain ${keychainName}`);
-            await exec.exec('security', ['delete-keychain', keychainName]);
+    return new Promise((resolve, reject) => {
+        core.debug(`Deleting keychain ${keychainName}`);
+        exec
+            .exec('security', ['delete-keychain', keychainName])
+            .then(() => {
             core.info(`Keychain ${keychainName} deleted`);
-        }
-        catch (error) {
-            reject(error);
-        }
-        resolve();
+            resolve();
+        })
+            .catch(error => {
+            reject(error instanceof Error ? error : new Error(String(error)));
+        });
     });
 }
 /**
@@ -25750,29 +25742,30 @@ async function deleteKeychain(keychainName) {
  * @returns {Promise<void>} Resolves when the certificate is imported
  */
 async function importCertificate(certificatePath, certificatePassphrase, keychainName, keychainPassword) {
-    return new Promise(async (resolve, reject) => {
+    return new Promise((resolve, reject) => {
         core.setSecret(certificatePassphrase);
         core.setSecret(keychainPassword);
-        try {
-            core.debug(`Importing ${certificatePath} into keychain ${keychainName}`);
-            await exec.exec('security', [
-                'import',
-                certificatePath,
-                '-P',
-                certificatePassphrase,
-                '-k',
-                keychainName,
-                '-t',
-                'cert',
-                '-f',
-                'pkcs12',
-                '-T',
-                '/usr/bin/codesign',
-                '-x'
-            ]);
+        core.debug(`Importing ${certificatePath} into keychain ${keychainName}`);
+        exec
+            .exec('security', [
+            'import',
+            certificatePath,
+            '-P',
+            certificatePassphrase,
+            '-k',
+            keychainName,
+            '-t',
+            'cert',
+            '-f',
+            'pkcs12',
+            '-T',
+            '/usr/bin/codesign',
+            '-x'
+        ])
+            .then(async () => {
             // Give signing tools access to the signing key
             core.debug('Setting key-partition-list');
-            await exec.exec('security', [
+            return exec.exec('security', [
                 'set-key-partition-list',
                 '-S',
                 'apple-tool:,apple:,codesign:',
@@ -25781,11 +25774,13 @@ async function importCertificate(certificatePath, certificatePassphrase, keychai
                 keychainPassword,
                 keychainName
             ]);
-        }
-        catch (error) {
-            reject(error);
-        }
-        resolve();
+        })
+            .then(() => {
+            resolve();
+        })
+            .catch(error => {
+            reject(error instanceof Error ? error : new Error(String(error)));
+        });
     });
 }
 /**
@@ -25793,25 +25788,20 @@ async function importCertificate(certificatePath, certificatePassphrase, keychai
  * @returns {Promise<string[]>} Resolves with an array of certificate names
  */
 async function listCertificates(keychainName) {
-    return new Promise(async (resolve, reject) => {
-        try {
-            const { stdout } = await exec.getExecOutput('security', [
-                'find-certificate',
-                '-a',
-                keychainName
-            ]);
-            // Look for certificates with labels like "Apple Development" or "Apple Distribution"
-            const lablRegex = /"labl"<blob>="([^"]*(?:Development|Distribution|Mac|iPhone)[^"]*)"/g;
-            let match;
-            const certificateLabels = [];
-            while ((match = lablRegex.exec(stdout)) !== null) {
-                certificateLabels.push(match[1]);
-            }
-            resolve(certificateLabels);
+    return exec
+        .getExecOutput('security', ['find-certificate', '-a', keychainName])
+        .then(({ stdout }) => {
+        // Look for certificates with labels like "Apple Development" or "Apple Distribution"
+        const lablRegex = /"labl"<blob>="([^"]*(?:Development|Distribution|Mac|iPhone)[^"]*)"/g;
+        let match;
+        const certificateLabels = [];
+        while ((match = lablRegex.exec(stdout)) !== null) {
+            certificateLabels.push(match[1]);
         }
-        catch (error) {
-            reject(error);
-        }
+        return certificateLabels;
+    })
+        .catch(error => {
+        throw error instanceof Error ? error : new Error(String(error));
     });
 }
 
@@ -25902,7 +25892,6 @@ async function run() {
         if (!core.isDebug()) {
             // Cleanup the job
             core.info('\x1b[33mCleaning up\x1b[0m');
-            await (0, keychain_1.deleteKeychain)(keychainName);
             // Delete the temporary certificate file
             await fs_1.promises.unlink(certificatePath);
         }

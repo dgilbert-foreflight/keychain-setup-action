@@ -1,9 +1,5 @@
 import * as core from '@actions/core'
-import {
-  createKeychain,
-  importCertificate,
-  listCertificates
-} from './keychain'
+import { createKeychain, importCertificate, listCertificates } from './keychain'
 import { promises as fsPromises } from 'fs'
 import { isMacOS } from '@actions/core/lib/platform'
 
