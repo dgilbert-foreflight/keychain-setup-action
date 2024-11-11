@@ -56,6 +56,7 @@ describe('Keychain Functions', () => {
 
       try {
         await createKeychain('test.keychain', 'password', 300)
+        fail('Expected error to be thrown')
       } catch (error) {
         expect(error).toEqual(new Error('Failed to create keychain'))
       }
