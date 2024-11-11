@@ -14,7 +14,7 @@ export async function run(): Promise<void> {
     required: true
   })
   const keychainTimeout: number = parseInt(
-    core.getInput('keychain-timeout', { required: true })
+    core.getInput('keychain-timeout') || '3600'
   )
   core.setSecret(keychainPassword)
 

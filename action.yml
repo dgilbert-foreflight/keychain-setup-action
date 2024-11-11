@@ -20,7 +20,7 @@ inputs:
 
   keychain-timeout:
     description: 'The timeout for the keychain'
-    required: true
+    required: false
     default: '3600'
 
   signing-certificates:

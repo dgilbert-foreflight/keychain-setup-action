@@ -25851,7 +25851,7 @@ async function run() {
     const keychainPassword = core.getInput('keychain-password', {
         required: true
     });
-    const keychainTimeout = parseInt(core.getInput('keychain-timeout', { required: true }));
+    const keychainTimeout = parseInt(core.getInput('keychain-timeout') || '3600');
     core.setSecret(keychainPassword);
     // Import the certificates
     const signingCertificates = core.getMultilineInput('signing-certificates', { required: true });
