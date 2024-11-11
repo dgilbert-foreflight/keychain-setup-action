@@ -75,16 +75,16 @@ export async function createKeychain(
  * @returns {Promise<void>} Resolves when the keychain is deleted
  */
 export async function deleteKeychain(keychainName: string): Promise<void> {
-  return new Promise(async (resolve, reject) => {
-    try {
-      core.debug(`Deleting keychain ${keychainName}`)
-      await exec.exec('security', ['delete-keychain', keychainName])
-      core.info(`Keychain ${keychainName} deleted`)
-    } catch (error) {
-      reject(error instanceof Error ? error : new Error(String(error)))
-    }
-
-    resolve()
+  return new Promise((resolve, reject) => {
+    core.debug(`Deleting keychain ${keychainName}`)
+    exec.exec('security', ['delete-keychain', keychainName])
+      .then(() => {
+        core.info(`Keychain ${keychainName} deleted`)
+        resolve()
+      })
+      .catch((error) => {
+        reject(error instanceof Error ? error : new Error(String(error)))
+      })
   })
 }
 
