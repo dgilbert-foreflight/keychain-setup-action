@@ -1,4 +1,4 @@
-# Create a GitHub Action Using TypeScript
+# Keychain Setup Action
 
 [![GitHub Super-Linter](https://github.com/actions/typescript-action/actions/workflows/linter.yml/badge.svg)](https://github.com/super-linter/super-linter)
 ![CI](https://github.com/actions/typescript-action/actions/workflows/ci.yml/badge.svg)
@@ -6,19 +6,38 @@
 [![CodeQL](https://github.com/actions/typescript-action/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/actions/typescript-action/actions/workflows/codeql-analysis.yml)
 [![Coverage](./badges/coverage.svg)](./badges/coverage.svg)
 
-Use this template to bootstrap the creation of a TypeScript action. :rocket:
+## Usage
 
-This template includes compilation support, tests, a validation workflow,
-publishing, and versioning guidance.
+```yaml
+steps:
+  - name: Checkout
+    id: checkout
+    uses: actions/checkout@v4
 
-If you are new, there's also a simpler introduction in the
-[Hello world JavaScript action repository](https://github.com/actions/hello-world-javascript-action).
+  - name: Setup Keychain
+    id: keychain
+    uses: foreflight/keychain-setup-action@v1
+    with:
+      keychain-name: '${{ vars.KEYCHAIN_NAME }}'
+      keychain-password: '${{ secrets.KEYCHAIN_PASSWORD }}'
+      keychain-timeout: 300 # Optional, defaults to 3600
+      signing-certificates:
+        | # Multiple certificates can be provided, must use same passphrase
+        '${{ secrets.SIGNING_CERTIFICATE_1 }}'
+        '${{ secrets.SIGNING_CERTIFICATE_2 }}'
+      signing-certificate-passphrase:
+        '${{ secrets.SIGNING_CERTIFICATE_PASSPHRASE }}'
 
+  - name: Print Keychain Name (Optional)
+    id: output
+    run: |
+      echo "Keychain Name: ${{ steps.keychain.outputs.keychain-name }}"
+```
 
-## Initial Setup
+## Development Setup
 
-After you've cloned the repository to your local machine or codespace, you'll
-need to perform some initial setup steps before you can develop your action.
+After you've cloned the repository to your local machine, you'll need to perform
+some initial setup steps before you can develop and test your action.
 
 > [!NOTE]
 >
@@ -56,65 +75,6 @@ need to perform some initial setup steps before you can develop your action.
    ...
    ```
 
-## Update the Action Metadata
-
-The [`action.yml`](action.yml) file defines metadata about your action, such as
-input(s) and output(s). For details about this file, see
-[Metadata syntax for GitHub Actions](https://docs.github.com/en/actions/creating-actions/metadata-syntax-for-github-actions).
-
-When you copy this repository, update `action.yml` with the name, description,
-inputs, and outputs for your action.
-
-## Update the Action Code
-
-The [`src/`](./src/) directory is the heart of your action! This contains the
-source code that will be run when your action is invoked. You can replace the
-contents of this directory with your own code.
-
-There are a few things to keep in mind when writing your action code:
-
-- Most GitHub Actions toolkit and CI/CD operations are processed asynchronously.
-  In `main.ts`, you will see that the action is run in an `async` function.
-
-  ```javascript
-  import * as core from '@actions/core'
-  //...
-
-  async function run() {
-    try {
-      //...
-    } catch (error) {
-      core.setFailed(error.message)
-    }
-  }
-  ```
-
-  For more information about the GitHub Actions toolkit, see the
-  [documentation](https://github.com/actions/toolkit/blob/master/README.md).
-
-So, what are you waiting for? Go ahead and start customizing your action!
-
-1. Create a new branch
-
-   ```bash
-   git checkout -b releases/v1
-   ```
-
-1. Replace the contents of `src/` with your action code
-1. Add tests to `__tests__/` for your source code
-1. Format, test, and build the action
-
-   ```bash
-   npm run all
-   ```
-
-   > This step is important! It will run [`ncc`](https://github.com/vercel/ncc)
-   > to build the final JavaScript action code with all dependencies included.
-   > If you do not run this step, your action will not work correctly when it is
-   > used in a workflow. This step also includes the `--license` option for
-   > `ncc`, which will create a license file for all of the production node
-   > modules used in your project.
-
 1. (Optional) Test your action locally
 
    The [`@github/local-action`](https://github.com/github/local-action) utility
@@ -143,6 +103,27 @@ So, what are you waiting for? Go ahead and start customizing your action!
    file, [`.env.example`](./.env.example), and the
    [GitHub Actions Documentation](https://docs.github.com/en/actions/learn-github-actions/variables#default-environment-variables).
 
+## Updating the Action
+
+1. Create a new branch
+
+   ```bash
+   git checkout -b releases/v1
+   ```
+
+1. Format, test, and build the action
+
+   ```bash
+   npm run all
+   ```
+
+   > This step is important! It will run [`ncc`](https://github.com/vercel/ncc)
+   > to build the final JavaScript action code with all dependencies included.
+   > If you do not run this step, your action will not work correctly when it is
+   > used in a workflow. This step also includes the `--license` option for
+   > `ncc`, which will create a license file for all of the production node
+   > modules used in your project.
+
 1. Commit your changes
 
    ```bash
@@ -155,11 +136,6 @@ So, what are you waiting for? Go ahead and start customizing your action!
    ```bash
    git push -u origin releases/v1
    ```
-
-1. Create a pull request and get feedback on your action
-1. Merge the pull request into the `main` branch
-
-Your action is now published! :rocket:
 
 For information about versioning your action, see
 [Versioning](https://github.com/actions/toolkit/blob/master/docs/action-versioning.md)
@@ -191,57 +167,45 @@ steps:
 For example workflow runs, check out the
 [Actions tab](https://github.com/actions/typescript-action/actions)! :rocket:
 
-## Usage
-
-After testing, you can create version tag(s) that developers can use to
-reference different stable versions of your action. For more information, see
-[Versioning](https://github.com/actions/toolkit/blob/master/docs/action-versioning.md)
-in the GitHub Actions toolkit.
-
-To include the action in a workflow in another repository, you can use the
-`uses` syntax with the `@` symbol to reference a specific branch, tag, or commit
-hash.
-
-```yaml
-steps:
-  - name: Checkout
-    id: checkout
-    uses: actions/checkout@v4
-
-  - name: Test Local Action
-    id: test-action
-    uses: actions/typescript-action@v1 # Commit with the `v1` tag
-    with:
-      milliseconds: 1000
-
-  - name: Print Output
-    id: output
-    run: echo "${{ steps.test-action.outputs.time }}"
-```
-
 ## Publishing a New Release
 
-This project includes a helper script, [`script/release`](./script/release)
-designed to streamline the process of tagging and pushing new releases for
-GitHub Actions.
+1. Format, test, and build the action
 
-GitHub Actions allows users to select a specific version of the action to use,
-based on release tags. This script simplifies this process by performing the
-following steps:
+   ```bash
+   npm run all
+   ```
 
-1. **Retrieving the latest release tag:** The script starts by fetching the most
-   recent SemVer release tag of the current branch, by looking at the local data
-   available in your repository.
-1. **Prompting for a new release tag:** The user is then prompted to enter a new
-   release tag. To assist with this, the script displays the tag retrieved in
-   the previous step, and validates the format of the inputted tag (vX.X.X). The
-   user is also reminded to update the version field in package.json.
-1. **Tagging the new release:** The script then tags a new release and syncs the
-   separate major tag (e.g. v1, v2) with the new release tag (e.g. v1.0.0,
-   v2.1.2). When the user is creating a new major release, the script
-   auto-detects this and creates a `releases/v#` branch for the previous major
-   version.
-1. **Pushing changes to remote:** Finally, the script pushes the necessary
-   commits, tags and branches to the remote repository. From here, you will need
-   to create a new release in GitHub so users can easily reference the new tags
-   in their workflows.
+   > This step is important! It will run [`ncc`](https://github.com/vercel/ncc)
+   > to build the final JavaScript action code with all dependencies included.
+   > If you do not run this step, your action will not work correctly when it is
+   > used in a workflow. This step also includes the `--license` option for
+   > `ncc`, which will create a license file for all of the production node
+   > modules used in your project.
+
+1. Create a new release
+
+   This project includes a helper script, [`script/release`](./script/release),
+   designed to streamline the process of tagging and pushing new releases for
+   GitHub Actions.
+
+   GitHub Actions allows users to select a specific version of the action to
+   use, based on release tags. This script simplifies this process by performing
+   the following steps:
+
+   - **Retrieving the latest release tag:** The script starts by fetching the
+     most recent SemVer release tag of the current branch, by looking at the
+     local data available in your repository.
+   - **Prompting for a new release tag:** The user is then prompted to enter a
+     new release tag. To assist with this, the script displays the tag retrieved
+     in the previous step, and validates the format of the inputted tag
+     (vX.X.X). The user is also reminded to update the version field in
+     package.json.
+   - **Tagging the new release:** The script then tags a new release and syncs
+     the separate major tag (e.g. v1, v2) with the new release tag (e.g. v1.0.0,
+     v2.1.2). When the user is creating a new major release, the script
+     auto-detects this and creates a `releases/v#` branch for the previous major
+     version.
+   - **Pushing changes to remote:** Finally, the script pushes the necessary
+     commits, tags and branches to the remote repository. From here, you will
+     need to create a new release in GitHub so users can easily reference the
+     new tags in their workflows.
