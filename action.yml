@@ -1,10 +1,10 @@
-name: 'The name of your action here'
-description: 'Provide a description here'
-author: 'Your name or organization here'
+name: 'Initialize Keychain'
+description: 'Initialize a keychain for signing and distributing a macOS app'
+author: 'ForeFlight, LLC'
 
 # Add your action's branding here. This will appear on the GitHub Marketplace.
 branding:
-  icon: 'heart'
+  icon: 'code'
   color: 'red'
 
 # Define your inputs here.
