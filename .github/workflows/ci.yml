@@ -61,7 +61,7 @@ jobs:
         id: setup-keychain
         uses: ./
         with:
-          keychain-name: '${{ vars.KEYCHAIN_NAME }}'
+          keychain-name: '${{ KEYCHAIN_NAME }}'
           keychain-password: '${{ secrets.KEYCHAIN_PASSWORD }}'
           keychain-timeout: 300
           signing-certificates: '${{ secrets.SIGNING_CERTIFICATE }}'
