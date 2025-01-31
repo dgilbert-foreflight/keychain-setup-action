@@ -34,6 +34,14 @@ jobs:
         id: install
         run: npm ci
 
+      - name: Check Format
+        id: npm-format-check
+        run: npm run format:check
+
+      - name: Lint
+        id: npm-lint
+        run: npm run lint
+
       - name: Build dist/ Directory
         id: build
         run: npm run bundle
@@ -65,7 +73,7 @@ jobs:
           path: dist/
 
   validate:
-    name: Validate Action
+    name: GitHub Actions Test
     runs-on:
       group: ent/Mobile
       labels:
@@ -76,25 +84,6 @@ jobs:
       - name: Checkout
         id: checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        id: setup-node
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: npm
-
-      - name: Install Dependencies
-        id: npm-ci
-        run: npm ci
-
-      - name: Check Format
-        id: npm-format-check
-        run: npm run format:check
-
-      - name: Lint
-        id: npm-lint
-        run: npm run lint
 
       - name: Setup Keychain
         id: setup-keychain
