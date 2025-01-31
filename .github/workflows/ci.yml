@@ -124,4 +124,4 @@ jobs:
       - name: Print Step Outputs
         id: output
         run: |
-          echo "Keychain Name: ${{ steps.setup-keychain.outputs.keychain-name }}"     
+          echo "Keychain Name: ${{ steps.setup-keychain.outputs.keychain-name }}"
