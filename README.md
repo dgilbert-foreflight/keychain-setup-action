@@ -62,20 +62,22 @@ some initial setup steps before you can develop and test your action.
    npm run bundle
    ```
 
-1. :white_check_mark: Run the tests
+1. Create your `.env` file
 
    ```bash
-   $ npm test
-
-   PASS  ./index.test.js
-     ✓ throws invalid number (3ms)
-     ✓ wait 500 ms (504ms)
-     ✓ test runs (95ms)
-
-   ...
+   cp .env.example .env
    ```
 
-1. (Optional) Test your action locally
+   > [!NOTE]
+   >
+   > Do not commit your `.env` file to Git! This may contain secrets or other
+   > private information.
+   >
+   > For more information, see the example file,
+   > [`.env.example`](./.env.example), and the
+   > [GitHub Actions Documentation](https://docs.github.com/en/actions/learn-github-actions/variables#default-environment-variables).
+
+1. Running your action locally
 
    The [`@github/local-action`](https://github.com/github/local-action) utility
    can be used to test your action locally. It is a simple command-line tool
@@ -85,7 +87,7 @@ some initial setup steps before you can develop and test your action.
 
    The `local-action` utility can be run in the following ways:
 
-   - Visual Studio Code Debugger
+   - Visual Studio Code Debugger, using the `Debug Action` / `F5` keybinding
 
      Make sure to review and, if needed, update
      [`.vscode/launch.json`](./.vscode/launch.json)
@@ -93,15 +95,12 @@ some initial setup steps before you can develop and test your action.
    - Terminal/Command Prompt
 
      ```bash
-     # npx local action <action-yaml-path> <entrypoint> <dotenv-file>
-     npx local-action . src/main.ts .env
+     npm run local-action
      ```
 
    You can provide a `.env` file to the `local-action` CLI to set environment
    variables used by the GitHub Actions Toolkit. For example, setting inputs and
-   event payload data used by your action. For more information, see the example
-   file, [`.env.example`](./.env.example), and the
-   [GitHub Actions Documentation](https://docs.github.com/en/actions/learn-github-actions/variables#default-environment-variables).
+   event payload data used by your action.
 
 ## Updating the Action
 
