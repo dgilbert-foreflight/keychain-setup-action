@@ -53,6 +53,20 @@ jobs:
             git diff --ignore-space-at-eol --text dist/
             exit 1
           fi
+      
+      - name: Lint Codebase
+        id: super-linter
+        uses: super-linter/super-linter/slim@v7.1.0
+        env:
+          DEFAULT_BRANCH: main
+          FILTER_REGEX_EXCLUDE: dist/**/*
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VALIDATE_ALL_CODEBASE: true
+          VALIDATE_JSON: false
+          VALIDATE_JAVASCRIPT_STANDARD: false
+          VALIDATE_JSCPD: false
+          VALIDATE_TYPESCRIPT_STANDARD: false
+          VALIDATE_TYPESCRIPT_ES: false
 
       # If `dist/` was different than expected, upload the expected version as a
       # workflow artifact.
