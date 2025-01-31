@@ -25626,6 +25626,103 @@ module.exports = {
 
 /***/ }),
 
+/***/ 2691:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.cleanup = cleanup;
+const core = __importStar(__nccwpck_require__(7484));
+const keychain_1 = __nccwpck_require__(1555);
+async function cleanup() {
+    try {
+        // Cleanup the keychain
+        const keychainName = core.getState('keychain-name') || process.env[`STATE_keychain-name`];
+        if (!keychainName) {
+            throw new Error('keychain-name not found');
+        }
+        await (0, keychain_1.deleteKeychain)(keychainName);
+    }
+    catch (error) {
+        core.setFailed(`${error?.message ?? error}`);
+    }
+}
+
+
+/***/ }),
+
+/***/ 9407:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.run = run;
+/**
+ * The entrypoint for the action.
+ */
+const main_1 = __nccwpck_require__(1730);
+const stateHelper = __importStar(__nccwpck_require__(7155));
+const cleanup_1 = __nccwpck_require__(2691);
+async function run() {
+    if (!stateHelper.isPost) {
+        await (0, main_1.setupKeychain)();
+    }
+    else {
+        await (0, cleanup_1.cleanup)();
+    }
+}
+
+
+/***/ }),
+
 /***/ 1555:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
@@ -25712,6 +25809,8 @@ async function createKeychain(keychainName, keychainPassword, keychainTimeout) {
             ]);
             // Set outputs for other workflow steps to use
             core.setOutput('keychain-name', keychainName);
+            // Save the keychain name for cleanup
+            core.saveState('keychain-name', keychainName);
             resolve();
         })
             .catch(error => {
@@ -25837,7 +25936,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
     return result;
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.run = run;
+exports.setupKeychain = setupKeychain;
 const core = __importStar(__nccwpck_require__(7484));
 const keychain_1 = __nccwpck_require__(1555);
 const fs_1 = __nccwpck_require__(9896);
@@ -25846,7 +25945,7 @@ const platform_1 = __nccwpck_require__(8968);
  * The main function for the action.
  * @returns {Promise<void>} Resolves when the action is complete.
  */
-async function run() {
+async function setupKeychain() {
     const keychainName = core.getInput('keychain-name', { required: true }) + '.keychain';
     const keychainPassword = core.getInput('keychain-password', {
         required: true
@@ -25856,7 +25955,6 @@ async function run() {
     // Import the certificates
     const signingCertificates = core.getMultilineInput('signing-certificates', { required: true });
     const signingCertificatePassphrase = core.getInput('signing-certificate-passphrase', { required: true });
-    const certificatePath = `${process.env.RUNNER_TEMP}/certificate.p12`;
     core.setSecret(signingCertificatePassphrase);
     try {
         if (!platform_1.isMacOS) {
@@ -25869,33 +25967,69 @@ async function run() {
                 core.info(`Importing certificate ${i + 1} of ${signingCertificates.length}`);
                 // Decode the certificate from base64
                 const certificateData = Buffer.from(signingCertificates[i], 'base64');
+                const certificatePath = `${process.env.RUNNER_TEMP}/Certificate_${i}.p12`;
                 // Write the certificate to a temporary file
                 await fs_1.promises.writeFile(certificatePath, certificateData);
                 // Import the certificate to the keychain
                 await (0, keychain_1.importCertificate)(certificatePath, signingCertificatePassphrase, keychainName, keychainPassword);
+                // Delete the temporary certificate file after importing
+                if (!core.isDebug()) {
+                    await fs_1.promises.rm(certificatePath);
+                }
             }
             core.info('\x1b[32mCertificates imported successfully\x1b[0m');
-            if (core.isDebug()) {
-                // List the certificates in the keychain
-                const certificates = await (0, keychain_1.listCertificates)(keychainName);
-                core.info(`\x1b[33mCertificates in ${keychainName}: \n\x1b[0m` +
-                    certificates.map(cert => `\x1b[33m  * ${cert}\x1b[0m`).join('\n'));
-            }
         });
+        // List the certificates in the keychain
+        const certificates = await (0, keychain_1.listCertificates)(keychainName);
+        core.info(`\x1b[33mCertificates in ${keychainName}: \n\x1b[0m` +
+            certificates.map(cert => `\x1b[33m  * ${cert}\x1b[0m`).join('\n'));
     }
     catch (error) {
         // Fail the workflow run if an error occurs
-        if (error instanceof Error)
-            core.setFailed(error.message);
+        core.setFailed(`${error?.message ?? error}`);
     }
-    finally {
-        if (!core.isDebug()) {
-            // Cleanup the job
-            core.info('\x1b[33mCleaning up\x1b[0m');
-            // Delete the temporary certificate file
-            await fs_1.promises.unlink(certificatePath);
-        }
+}
+
+
+/***/ }),
+
+/***/ 7155:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
     }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.createdKeychainName = exports.isPost = void 0;
+const core = __importStar(__nccwpck_require__(7484));
+exports.isPost = !!core.getState('isPost') || !!process.env[`STATE_isPost`];
+exports.createdKeychainName = core.getState('keychain-name') || process.env[`STATE_keychain-name`];
+// Publish a variable so that when the POST action runs, it can determine it should run the cleanup logic.
+// This is necessary since we don't have a separate entry point.
+if (!exports.isPost) {
+    core.saveState('isPost', 'true');
 }
 
 
@@ -27804,23 +27938,13 @@ module.exports = parseParams
 /******/ 	if (typeof __nccwpck_require__ !== 'undefined') __nccwpck_require__.ab = __dirname + "/";
 /******/ 	
 /************************************************************************/
-var __webpack_exports__ = {};
-// This entry need to be wrapped in an IIFE because it need to be in strict mode.
-(() => {
-"use strict";
-var exports = __webpack_exports__;
-
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-/**
- * The entrypoint for the action.
- */
-const main_1 = __nccwpck_require__(1730);
-// eslint-disable-next-line @typescript-eslint/no-floating-promises
-(0, main_1.run)();
-
-})();
-
-module.exports = __webpack_exports__;
+/******/ 	
+/******/ 	// startup
+/******/ 	// Load entry module and return exports
+/******/ 	// This entry module is referenced by other modules so it can't be inlined
+/******/ 	var __webpack_exports__ = __nccwpck_require__(9407);
+/******/ 	module.exports = __webpack_exports__;
+/******/ 	
 /******/ })()
 ;
 //# sourceMappingURL=index.js.map
