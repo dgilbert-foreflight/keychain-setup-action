@@ -62,6 +62,8 @@ export async function createKeychain(
 
         // Set outputs for other workflow steps to use
         core.setOutput('keychain-name', keychainName)
+        // Save the keychain name for cleanup
+        core.saveState('keychain-name', keychainName)
         resolve()
       })
       .catch(error => {

@@ -1,7 +1,14 @@
 /**
  * The entrypoint for the action.
  */
-import { run } from './main'
+import { setupKeychain } from './main'
+import * as stateHelper from './state-helper'
+import { cleanup } from './cleanup'
 
-// eslint-disable-next-line @typescript-eslint/no-floating-promises
-run()
+export async function run(): Promise<void> {
+  if (!stateHelper.isPost) {
+    await setupKeychain()
+  } else {
+    await cleanup()
+  }
+}
