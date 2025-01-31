@@ -73,7 +73,7 @@ export async function setupKeychain(): Promise<void> {
     const certificates = await listCertificates(keychainName)
     core.info(
       `\x1b[33mCertificates in ${keychainName}: \n\x1b[0m` +
-      certificates.map(cert => `\x1b[33m  * ${cert}\x1b[0m`).join('\n')
+        certificates.map(cert => `\x1b[33m  * ${cert}\x1b[0m`).join('\n')
     )
   } catch (error) {
     // Fail the workflow run if an error occurs

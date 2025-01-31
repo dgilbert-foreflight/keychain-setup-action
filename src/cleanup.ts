@@ -4,7 +4,8 @@ import { deleteKeychain } from './keychain'
 export async function cleanup(): Promise<void> {
   try {
     // Cleanup the keychain
-    const keychainName = core.getState('keychain-name') || process.env[`STATE_keychain-name`]
+    const keychainName =
+      core.getState('keychain-name') || process.env[`STATE_keychain-name`]
     if (!keychainName) {
       throw new Error('keychain-name not found')
     }
