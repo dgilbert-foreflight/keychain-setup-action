@@ -87,7 +87,7 @@ jobs:
 
       - name: Setup Keychain
         id: setup-keychain
-        uses: foreflight/keychain-setup-action@v1.1.0
+        uses: ./
         with:
           keychain-name: '${{ vars.KEYCHAIN_NAME }}'
           keychain-password: '${{ secrets.KEYCHAIN_PASSWORD }}'
