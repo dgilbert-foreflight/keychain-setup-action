@@ -25711,12 +25711,15 @@ exports.run = run;
 const main_1 = __nccwpck_require__(1730);
 const stateHelper = __importStar(__nccwpck_require__(7155));
 const cleanup_1 = __nccwpck_require__(2691);
+const core = __importStar(__nccwpck_require__(7484));
 async function run() {
     if (!stateHelper.isPost) {
         await (0, main_1.setupKeychain)();
     }
     else {
-        await (0, cleanup_1.cleanup)();
+        if (!core.isDebug()) {
+            await (0, cleanup_1.cleanup)();
+        }
     }
 }
 
