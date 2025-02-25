@@ -25957,7 +25957,7 @@ async function setupKeychain() {
     core.setSecret(keychainPassword);
     // Import the certificates
     const signingCertificates = core.getMultilineInput('signing-certificates', { required: true });
-    const signingCertificatePassphrase = core.getInput('signing-certificate-passphrase', { required: true });
+    const signingCertificatePassphrase = core.getInput('signing-certificate-passphrase', { required: false }) || '';
     core.setSecret(signingCertificatePassphrase);
     try {
         if (!platform_1.isMacOS) {

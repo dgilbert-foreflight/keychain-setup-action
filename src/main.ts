@@ -23,10 +23,8 @@ export async function setupKeychain(): Promise<void> {
     'signing-certificates',
     { required: true }
   )
-  const signingCertificatePassphrase: string = core.getInput(
-    'signing-certificate-passphrase',
-    { required: true }
-  )
+  const signingCertificatePassphrase: string =
+    core.getInput('signing-certificate-passphrase', { required: false }) || ''
   core.setSecret(signingCertificatePassphrase)
 
   try {
