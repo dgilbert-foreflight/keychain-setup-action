@@ -120,6 +120,10 @@ export async function importCertificate(
         'pkcs12',
         '-T',
         '/usr/bin/codesign',
+        '-T',
+        '/usr/bin/productsign',
+        '-T',
+        '/usr/bin/productbuild',
         '-x'
       ])
       .then(async () => {
